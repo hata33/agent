@@ -1,6 +1,6 @@
 ---
 name: find-skills
-description: Helps users discover and install agent skills when they ask questions like "how do I do X", "find a skill for X", "is there a skill that can...", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill.
+description: 帮助用户在诸如 "how do I do X"、"find a skill for X"、"is there a skill that can..." 等问题中发现和安装代理技能，或表达对扩展功能的兴趣。当用户正在寻找可能作为可安装技能存在的功能时，应使用此技能。
 ---
 
 # Find Skills

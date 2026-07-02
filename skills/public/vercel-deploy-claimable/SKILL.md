@@ -1,6 +1,6 @@
 ---
 name: vercel-deploy
-description: Deploy applications and websites to Vercel. Use this skill when the user requests deployment actions such as "Deploy my app", "Deploy this to production", "Create a preview deployment", "Deploy and give me the link", or "Push this live". No authentication required - returns preview URL and claimable deployment link.
+description: 将应用程序和网站部署到 Vercel。当用户请求部署操作（如"Deploy my app"、"Deploy this to production"、"Create a preview deployment"、"Deploy and give me the link"或"Push this live"）时，使用此技能。无需身份验证 — 返回预览 URL 和可认领的部署链接。
 metadata:
   author: vercel
   version: "1.0.0"

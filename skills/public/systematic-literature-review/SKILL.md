@@ -1,6 +1,6 @@
 ---
 name: systematic-literature-review
-description: Use this skill when the user wants a systematic literature review, survey, or synthesis across multiple academic papers on a topic. Also covers annotated bibliographies and cross-paper comparisons. Searches arXiv and outputs reports in APA, IEEE, or BibTeX format. Not for single-paper tasks — use academic-paper-review for reviewing one paper.
+description: 当用户希望对某个主题的多篇学术论文进行系统性文献综述、调查或综合时，使用此技能。也涵盖注释书目和跨论文比较。搜索 arXiv 并以 APA、IEEE 或 BibTeX 格式输出报告。不适用于单篇论文任务 — 审查单篇论文请使用 academic-paper-review。
 ---
 
 # Systematic Literature Review Skill

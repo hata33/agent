@@ -1,6 +1,6 @@
 ---
 name: newsletter-generation
-description: Use this skill when the user requests to generate, create, write, or draft a newsletter, email digest, weekly roundup, industry briefing, or curated content summary. Supports topic-based research, content curation from multiple sources, and professional formatting for email or web distribution. Trigger on requests like "create a newsletter about X", "write a weekly digest", "generate a tech roundup", or "curate news about Y".
+description: 当用户请求生成、创建、撰写或起草新闻简报、电子邮件摘要、每周汇编、行业简报或策划内容摘要时，使用此技能。支持基于主题的研究、从多个来源策展内容，以及为电子邮件或 Web 分发提供专业格式。在诸如 "create a newsletter about X"、"write a weekly digest"、"generate a tech roundup" 或 "curate news about Y" 等请求时触发。
 ---
 
 # Newsletter Generation Skill

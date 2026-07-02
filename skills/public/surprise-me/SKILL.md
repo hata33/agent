@@ -1,6 +1,6 @@
 ---
 name: surprise-me
-description: Create a delightful, unexpected "wow" experience for the user by dynamically discovering and creatively combining other enabled skills. Triggers when the user says "surprise me" or any request expressing a desire for an unexpected creative showcase. Also triggers when the user is bored, wants inspiration, or asks for "something interesting".
+description: 通过动态发现和创造性组合其他已启用的技能，为用户创造令人愉悦、意想不到的"惊叹"体验。当用户说 "surprise me" 或任何表达对意想不到的创意展示的渴望的请求时触发。当用户感到无聊、需要灵感或要求"something interesting"时也会触发。
 ---
 
 # Surprise Me

@@ -1,6 +1,6 @@
 ---
 name: academic-paper-review
-description: Use this skill when the user requests to review, analyze, critique, or summarize academic papers, research articles, preprints, or scientific publications. Supports comprehensive structured reviews covering methodology assessment, contribution evaluation, literature positioning, and constructive feedback generation. Trigger on queries involving paper URLs, uploaded PDFs, arXiv links, or requests like "review this paper", "analyze this research", "summarize this study", or "write a peer review".
+description: 当用户请求审查、分析、评论或总结学术论文、研究文章、预印本或科学出版物时，使用此技能。支持全面的结构化审查，涵盖方法论评估、贡献评估、文献定位和建设性反馈生成。在涉及论文URL、上传的PDF、arXiv链接或诸如"review this paper"、"analyze this research"、"summarize this study"或"write a peer review"等请求时触发。
 ---
 
 # Academic Paper Review Skill

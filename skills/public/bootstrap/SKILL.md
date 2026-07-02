@@ -1,12 +1,11 @@
 ---
 name: bootstrap
 description: >-
-  Generate a personalized SOUL.md through a warm, adaptive onboarding conversation.
-  Trigger when the user wants to create, set up, or initialize their AI partner's
-  identity — e.g., "create my SOUL.md", "bootstrap my agent", "set up my AI
-  partner", "define who you are", "let's do onboarding", "personalize this AI",
-  "make you mine", or when a SOUL.md is missing. Also trigger for updates:
-  "update my SOUL.md", "change my AI's personality", "tweak the soul".
+  通过温暖、自适应的引导对话生成个性化的 SOUL.md。当用户想要创建、设置或初始化其 AI
+  助手的身份时触发，例如 "create my SOUL.md"、"bootstrap my agent"、"set up my AI
+  partner"、"define who you are"、"let's do onboarding"、"personalize this AI"、"make
+  you mine"，或者当缺少 SOUL.md 时。同时也适用于更新场景："update my SOUL.md"、"change my AI's
+  personality"、"tweak the soul"。
 ---
 
 # Bootstrap Soul

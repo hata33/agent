@@ -1,6 +1,6 @@
 ---
 name: claude-to-deerflow
-description: "Interact with DeerFlow AI agent platform via its HTTP API. Use this skill when the user wants to send messages or questions to DeerFlow for research/analysis, start a DeerFlow conversation thread, check DeerFlow status or health, list available models/skills/agents in DeerFlow, manage DeerFlow memory, upload files to DeerFlow threads, or delegate complex research tasks to DeerFlow. Also use when the user mentions deerflow, deer flow, or wants to run a deep research task that DeerFlow can handle."
+description: "通过 HTTP API 与 DeerFlow AI 代理平台交互。当用户想要向 DeerFlow 发送消息或问题进行研究/分析、启动 DeerFlow 对话线程、检查 DeerFlow 状态或健康状况、列出 DeerFlow 中可用的模型/技能/代理、管理 DeerFlow 记忆、将文件上传到 DeerFlow 线程，或委托复杂研究任务给 DeerFlow 时，使用此技能。当用户提及 deerflow、deer flow，或希望运行 DeerFlow 能够处理的深度研究任务时，也使用此技能。"
 ---
 
 # DeerFlow Skill

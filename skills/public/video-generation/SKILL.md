@@ -1,6 +1,6 @@
 ---
 name: video-generation
-description: Use this skill when the user requests to generate, create, or imagine videos. Supports structured prompts and reference image for guided generation.
+description: 当用户请求生成、创建或想象视频时，使用此技能。支持结构化提示词和参考图像以进行引导式生成。
 ---
 
 # Video Generation Skill

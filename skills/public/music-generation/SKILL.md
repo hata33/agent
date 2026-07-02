@@ -1,6 +1,6 @@
 ---
 name: music-generation
-description: Use this skill when the user requests to generate, create, compose, or produce music or songs — background music, theme songs, jingles, or instrumental tracks. Generates a song from a style/mood prompt and optional lyrics via the MiniMax music API.
+description: 当用户请求生成、创建、作曲或制作音乐或歌曲 — 背景音乐、主题歌曲、广告曲或器乐曲目时，使用此技能。通过 MiniMax 音乐 API 从风格/情绪提示词和可选歌词生成歌曲。
 ---
 
 # Music Generation Skill

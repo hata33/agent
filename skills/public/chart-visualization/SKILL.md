@@ -1,6 +1,6 @@
 ---
 name: chart-visualization
-description: This skill should be used when the user wants to visualize data. It intelligently selects the most suitable chart type from 26 available options, extracts parameters based on detailed specifications, and generates a chart image using a JavaScript script.
+description: 当用户希望将数据可视化时，应使用此技能。它能够从 26 种可用选项中智能选择最合适的图表类型，根据详细规格提取参数，并通过 JavaScript 脚本生成图表图像。
 compatibility:
   nodejs: ">=18.0.0"
 ---
