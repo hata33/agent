@@ -1,0 +1,517 @@
+# 表间关系定义
+# 用于 NL2SQL prompt 注入 JOIN 参考
+# 格式: from/to 表名, join_type, condition, description
+#
+# 核心关联链路:
+#   sii_org_company (company_id) ←→ sii_org_company_enterprise_rel → sii_org_enterprise (enterprise_id)
+#   sii_org_enterprise (id) → sii_org_investment, sii_org_shareholder, sii_org_board_structure, etc.
+#   sii_org_company (company_id) → sii_inv_ledger_yearly, sii_inv_dividend_yearly
+#   sii_finance_metric (metric_code) → sii_company_finance_metric → sii_company_finance_metric_fill → sii_company_finance_metric_fill_data
+
+relationships:
+  # ============================================================
+  # 组织架构核心关联
+  # ============================================================
+  - from: sii_org_company
+    to: sii_org_company_enterprise_rel
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_org_company_enterprise_rel.org_company_id"
+    description: "组织公司关联企业关系表（查找公司对应的企业ID）"
+
+  - from: sii_org_company_enterprise_rel
+    to: sii_org_enterprise
+    join_type: LEFT JOIN
+    condition: "sii_org_company_enterprise_rel.enterprise_id = sii_org_enterprise.id"
+    description: "公司-企业画像关联（通过关系表连接组织公司和企业详细信息；只取主画像时加 is_primary = true）"
+
+  - from: sii_org_company
+    to: sii_org_company_perf_scope
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_org_company_perf_scope.company_id"
+    description: "组织公司关联绩效范围配置"
+
+  - from: sii_org_company
+    to: sii_company_finance_metric
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_company_finance_metric.org_company_id"
+    description: "组织公司关联企业财务指标配置"
+
+  - from: sii_org_company
+    to: sii_inv_ledger_yearly
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_inv_ledger_yearly.company_id"
+    description: "组织公司关联年度投资明细"
+
+  - from: sii_org_company
+    to: sii_inv_dividend_yearly
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_inv_dividend_yearly.company_id"
+    description: "组织公司关联年度分红明细"
+
+  - from: sii_org_company
+    to: sii_inv_core_indicator
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_inv_core_indicator.company_id"
+    description: "组织公司关联投资核心指标"
+
+  - from: sii_org_company
+    to: inv_project_kpi
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = inv_project_kpi.company_id"
+    description: "组织公司关联重点项目进展 / 重大项目 KPI"
+
+  - from: sii_org_company
+    to: sii_company_finance_metric_fill
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_company_finance_metric_fill.company_id"
+    description: "组织公司关联财务指标填报"
+
+  - from: sii_org_company
+    to: sii_company_finance_metric_budget_data
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_company_finance_metric_budget_data.company_id"
+    description: "组织公司关联财务指标预算数据"
+
+  - from: sii_org_company
+    to: sii_company_finance_metric_history_data
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_company_finance_metric_history_data.company_id"
+    description: "组织公司关联财务指标历史数据"
+
+  # ============================================================
+  # 企业 → 各维度子表
+  # ============================================================
+  - from: sii_org_enterprise
+    to: sii_org_investment
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_investment.enterprise_id"
+    description: "企业关联对外投资"
+
+  - from: sii_org_enterprise
+    to: sii_org_shareholder
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_shareholder.enterprise_id"
+    description: "企业关联股东信息"
+
+  - from: sii_org_enterprise
+    to: sii_org_board_structure
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_board_structure.enterprise_id"
+    description: "企业关联董事会结构"
+
+  - from: sii_org_enterprise
+    to: sii_org_director_executive
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_director_executive.enterprise_id"
+    description: "企业关联高管信息"
+
+  - from: sii_org_enterprise
+    to: sii_org_equity_change
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_equity_change.enterprise_id"
+    description: "企业关联股权变动"
+
+  - from: sii_org_enterprise
+    to: sii_org_business_contract
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_business_contract.enterprise_id"
+    description: "企业关联业务合同"
+
+  - from: sii_org_enterprise
+    to: sii_org_meeting
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_meeting.enterprise_id"
+    description: "企业关联董事会会议"
+
+  - from: sii_org_enterprise
+    to: sii_org_qualification
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_qualification.enterprise_id"
+    description: "企业关联资质信息"
+
+  - from: sii_org_enterprise
+    to: sii_org_litigation
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_litigation.enterprise_id"
+    description: "企业关联诉讼信息"
+
+  - from: sii_org_enterprise
+    to: sii_org_strategy_agreement
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_strategy_agreement.enterprise_id"
+    description: "企业关联战略合作协议"
+
+  - from: sii_org_enterprise
+    to: sii_org_basic_system
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_basic_system.enterprise_id"
+    description: "企业关联基本制度"
+
+  - from: sii_org_enterprise
+    to: sii_org_doc_registry
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_org_doc_registry.enterprise_id"
+    description: "企业关联文档注册"
+
+  - from: sii_org_enterprise
+    to: sii_fin_indicator_monthly
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_fin_indicator_monthly.enterprise_id"
+    description: "企业关联财务核心指标月度数据"
+
+  - from: sii_org_enterprise
+    to: sii_fin_audit_report
+    join_type: LEFT JOIN
+    condition: "sii_org_enterprise.id = sii_fin_audit_report.enterprise_id"
+    description: "企业关联财务审计报告"
+
+  # ============================================================
+  # 会议 → 议案
+  # ============================================================
+  - from: sii_org_meeting
+    to: sii_org_meeting_proposal
+    join_type: LEFT JOIN
+    condition: "sii_org_meeting.id = sii_org_meeting_proposal.meeting_id"
+    description: "会议关联议案明细"
+
+  # ============================================================
+  # 文档 / 资质子表
+  # ============================================================
+  - from: sii_org_doc_registry
+    to: sii_org_doc_version
+    join_type: LEFT JOIN
+    condition: "sii_org_doc_registry.id = sii_org_doc_version.registry_id"
+    description: "文档注册关联文档版本"
+
+  - from: sii_org_qualification
+    to: sii_org_qualification_file
+    join_type: LEFT JOIN
+    condition: "sii_org_qualification.id = sii_org_qualification_file.qualification_id"
+    description: "企业资质关联资质附件"
+
+  # ============================================================
+  # 财务指标体系
+  # ============================================================
+  - from: sii_finance_metric
+    to: sii_company_finance_metric
+    join_type: LEFT JOIN
+    condition: "sii_finance_metric.metric_code = sii_company_finance_metric.metric_code"
+    description: "财务指标定义关联企业指标实例"
+
+  - from: sii_finance_metric
+    to: sii_finance_metric_alert
+    join_type: LEFT JOIN
+    condition: "sii_finance_metric.metric_code = sii_finance_metric_alert.metric_code"
+    description: "财务指标关联报警规则"
+
+  - from: sii_finance_metric
+    to: sii_finance_metric_calculate
+    join_type: LEFT JOIN
+    condition: "sii_finance_metric.metric_code = sii_finance_metric_calculate.metric_code"
+    description: "财务指标关联计算公式"
+
+  - from: sii_finance_metric
+    to: sii_finance_metric_check
+    join_type: LEFT JOIN
+    condition: "sii_finance_metric.id = sii_finance_metric_check.metric_id"
+    description: "财务指标关联验证提示规则"
+
+  - from: sii_finance_metric
+    to: sii_finance_metric_combination_rel
+    join_type: LEFT JOIN
+    condition: "sii_finance_metric.metric_code = sii_finance_metric_combination_rel.primary_code"
+    description: "财务指标作为主指标关联组合指标关系"
+
+  - from: sii_finance_metric_combination_rel
+    to: sii_finance_metric
+    join_type: LEFT JOIN
+    condition: "sii_finance_metric_combination_rel.attach_code = sii_finance_metric.metric_code"
+    description: "组合指标关系关联附属指标定义"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_assessment
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.id = sii_company_finance_metric_assessment.company_metric_id"
+    description: "企业财务指标关联考核规则"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_assessment_result
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.id = sii_company_finance_metric_assessment_result.company_metric_id"
+    description: "企业财务指标关联考核结果"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_alert
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.id = sii_company_finance_metric_alert.company_metric_id"
+    description: "企业财务指标关联企业级预警规则"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_calculate
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.id = sii_company_finance_metric_calculate.company_metric_id"
+    description: "企业财务指标关联企业级计算配置"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_check
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.id = sii_company_finance_metric_check.company_metric_id"
+    description: "企业财务指标关联企业级验证规则"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_combination_rel
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.id = sii_company_finance_metric_combination_rel.primary_id"
+    description: "企业财务指标关联企业级组合附属指标关系"
+
+  - from: sii_company_finance_metric_combination_rel
+    to: sii_finance_metric
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric_combination_rel.attach_code = sii_finance_metric.metric_code"
+    description: "企业级组合关系关联附属基础指标定义"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_fill
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.org_company_id = sii_company_finance_metric_fill.company_id AND sii_company_finance_metric.metric_code = sii_company_finance_metric_fill.metric_code"
+    description: "企业财务指标配置关联填报主记录"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_budget_data
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.org_company_id = sii_company_finance_metric_budget_data.company_id AND sii_company_finance_metric.metric_code = sii_company_finance_metric_budget_data.metric_code"
+    description: "企业指标关联预算数据"
+
+  - from: sii_company_finance_metric
+    to: sii_company_finance_metric_history_data
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric.org_company_id = sii_company_finance_metric_history_data.company_id AND sii_company_finance_metric.metric_code = sii_company_finance_metric_history_data.metric_code"
+    description: "企业财务指标配置关联历史数据"
+
+  - from: sii_company_finance_metric_fill
+    to: sii_company_finance_metric_fill_data
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric_fill.id = sii_company_finance_metric_fill_data.fill_id"
+    description: "填报主记录关联填报数据明细"
+
+  - from: sii_company_finance_metric_fill
+    to: sii_company_finance_metric_fill_remark
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric_fill.id = sii_company_finance_metric_fill_remark.fill_id"
+    description: "填报主记录关联备注"
+
+  - from: sii_company_finance_metric_fill
+    to: sii_company_finance_metric_light
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric_fill.id = sii_company_finance_metric_light.fill_id"
+    description: "填报主记录关联亮灯变更记录"
+
+  - from: sii_company_finance_metric_fill
+    to: sii_company_finance_metric_risk
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric_fill.id = sii_company_finance_metric_risk.fill_id"
+    description: "填报主记录关联风险反馈措施"
+
+  - from: sii_company_finance_metric_fill
+    to: sii_company_finance_metric_fill_data_log
+    join_type: LEFT JOIN
+    condition: "sii_company_finance_metric_fill.id = sii_company_finance_metric_fill_data_log.fill_id"
+    description: "填报主记录关联填报数据变更日志"
+
+  # ============================================================
+  # 投资台账内部关联
+  # ============================================================
+  - from: sii_inv_ledger_yearly
+    to: sii_inv_dividend_yearly
+    join_type: LEFT JOIN
+    condition: "sii_inv_ledger_yearly.company_id = sii_inv_dividend_yearly.company_id AND sii_inv_ledger_yearly.year = sii_inv_dividend_yearly.year"
+    description: "同公司同年度的投资与分红对照"
+
+  # ============================================================
+  # 浪潮报表体系
+  # ============================================================
+  - from: sii_langchao_report
+    to: sii_langchao_report_item
+    join_type: LEFT JOIN
+    condition: "sii_langchao_report.report_code = sii_langchao_report_item.report_code"
+    description: "浪潮报表定义关联报表行项目"
+
+  - from: sii_langchao_report
+    to: sii_langchao_report_amount_col
+    join_type: LEFT JOIN
+    condition: "sii_langchao_report.report_code = sii_langchao_report_amount_col.report_code"
+    description: "浪潮报表定义关联金额列配置"
+
+  - from: sii_langchao_report_item
+    to: sii_langchao_report_item_rel
+    join_type: LEFT JOIN
+    condition: "sii_langchao_report_item.report_code = sii_langchao_report_item_rel.report_code AND sii_langchao_report_item.row_num = sii_langchao_report_item_rel.row_num AND sii_langchao_report_item.col_num = sii_langchao_report_item_rel.col_num"
+    description: "报表行项目关联指标关系"
+
+  - from: sii_langchao_report_item_rel
+    to: sii_finance_metric
+    join_type: LEFT JOIN
+    condition: "sii_langchao_report_item_rel.metric_code = sii_finance_metric.metric_code"
+    description: "浪潮报表项目指标关系关联财务指标定义"
+
+  # ============================================================
+  # 绩效考核
+  # ============================================================
+  - from: sii_org_company
+    to: sii_perf_assessment_rule
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_perf_assessment_rule.target_company_id"
+    description: "组织公司关联企业绩效考核规则"
+
+  - from: sii_perf_indicator_meta
+    to: sii_perf_assessment_rule
+    join_type: LEFT JOIN
+    condition: "sii_perf_indicator_meta.indicator_code = sii_perf_assessment_rule.indicator_code"
+    description: "企业绩效指标元数据关联考核规则"
+
+  - from: sii_perf_assessment_rule
+    to: sii_perf_assessment_result
+    join_type: LEFT JOIN
+    condition: "sii_perf_assessment_rule.id = sii_perf_assessment_result.rule_id"
+    description: "企业绩效考核规则关联考核结果"
+
+  - from: sii_perf_assessment_rule
+    to: sii_perf_assessment_milestone
+    join_type: LEFT JOIN
+    condition: "sii_perf_assessment_rule.id = sii_perf_assessment_milestone.rule_id"
+    description: "企业绩效考核规则关联里程碑"
+
+  - from: sii_perf_assessment_result
+    to: sii_perf_assessment_result_detail
+    join_type: LEFT JOIN
+    condition: "sii_perf_assessment_result.id = sii_perf_assessment_result_detail.result_id"
+    description: "企业绩效考核结果关联结果明细"
+
+  - from: sii_perf_assessment_result
+    to: sii_perf_assessment_completion_record
+    join_type: LEFT JOIN
+    condition: "sii_perf_assessment_result.id = sii_perf_assessment_completion_record.result_id"
+    description: "企业绩效考核结果关联完成情况记录"
+
+  - from: sii_perf_assessment_milestone
+    to: sii_perf_assessment_result_detail
+    join_type: LEFT JOIN
+    condition: "sii_perf_assessment_milestone.id = sii_perf_assessment_result_detail.milestone_id"
+    description: "企业绩效里程碑关联结果明细"
+
+  - from: sii_perf_assessment_milestone
+    to: sii_perf_assessment_milestone_remark
+    join_type: LEFT JOIN
+    condition: "sii_perf_assessment_milestone.id = sii_perf_assessment_milestone_remark.milestone_id"
+    description: "企业绩效里程碑关联拆分备注"
+
+  - from: sii_dept_indicator_meta
+    to: sii_dept_assessment_rule
+    join_type: LEFT JOIN
+    condition: "sii_dept_indicator_meta.indicator_code = sii_dept_assessment_rule.indicator_code"
+    description: "部门指标元数据关联部门考核规则"
+
+  - from: sii_dept_assessment_rule
+    to: sii_dept_assessment_result
+    join_type: LEFT JOIN
+    condition: "sii_dept_assessment_rule.id = sii_dept_assessment_result.rule_id"
+    description: "部门考核规则关联考核结果"
+
+  - from: sii_dept_assessment_rule
+    to: sii_dept_assessment_milestone
+    join_type: LEFT JOIN
+    condition: "sii_dept_assessment_rule.id = sii_dept_assessment_milestone.rule_id"
+    description: "部门考核规则关联里程碑"
+
+  - from: sii_dept_assessment_result
+    to: sii_dept_assessment_result_detail
+    join_type: LEFT JOIN
+    condition: "sii_dept_assessment_result.id = sii_dept_assessment_result_detail.result_id"
+    description: "部门考核结果关联结果明细"
+
+  - from: sii_dept_assessment_milestone
+    to: sii_dept_assessment_result_detail
+    join_type: LEFT JOIN
+    condition: "sii_dept_assessment_milestone.id = sii_dept_assessment_result_detail.milestone_id"
+    description: "部门考核里程碑关联结果明细"
+
+  - from: sii_dept_assessment_milestone
+    to: sii_dept_assessment_milestone_remark
+    join_type: LEFT JOIN
+    condition: "sii_dept_assessment_milestone.id = sii_dept_assessment_milestone_remark.milestone_id"
+    description: "部门考核里程碑关联拆分备注"
+
+  # ============================================================
+  # 系统/用户
+  # ============================================================
+  - from: sii_enterprise
+    to: sii_enterprise_default_role
+    join_type: LEFT JOIN
+    condition: "sii_enterprise.id = sii_enterprise_default_role.enterprise_id"
+    description: "企业关联缺省角色配置"
+
+  - from: sii_enterprise_default_role
+    to: system_role
+    join_type: LEFT JOIN
+    condition: "sii_enterprise_default_role.role_id = system_role.id"
+    description: "企业缺省角色配置关联系统角色"
+
+  - from: system_users
+    to: system_user_role
+    join_type: LEFT JOIN
+    condition: "system_users.id = system_user_role.user_id"
+    description: "用户关联角色"
+
+  - from: system_user_role
+    to: system_role
+    join_type: LEFT JOIN
+    condition: "system_user_role.role_id = system_role.id"
+    description: "用户角色关联角色信息"
+
+  - from: system_role
+    to: system_role_menu
+    join_type: LEFT JOIN
+    condition: "system_role.id = system_role_menu.role_id"
+    description: "角色关联菜单权限关系"
+
+  - from: system_role_menu
+    to: system_menu
+    join_type: LEFT JOIN
+    condition: "system_role_menu.menu_id = system_menu.id"
+    description: "角色菜单关系关联菜单权限节点"
+
+  - from: system_users
+    to: system_dept
+    join_type: LEFT JOIN
+    condition: "system_users.dept_id = system_dept.id"
+    description: "用户关联部门"
+
+  - from: system_users
+    to: system_user_post
+    join_type: LEFT JOIN
+    condition: "system_users.id = system_user_post.user_id"
+    description: "用户关联岗位关系"
+
+  - from: system_user_post
+    to: system_post
+    join_type: LEFT JOIN
+    condition: "system_user_post.post_id = system_post.id"
+    description: "用户岗位关系关联岗位信息"
+
+  - from: system_tenant
+    to: system_tenant_package
+    join_type: LEFT JOIN
+    condition: "system_tenant.package_id = system_tenant_package.id"
+    description: "租户关联租户套餐"
+
+  - from: system_users
+    to: sii_user_org_company_scope
+    join_type: LEFT JOIN
+    condition: "system_users.id = sii_user_org_company_scope.user_id"
+    description: "系统用户关联可访问企业公司范围"
+
+  - from: sii_org_company
+    to: sii_user_org_company_scope
+    join_type: LEFT JOIN
+    condition: "sii_org_company.company_id = sii_user_org_company_scope.sii_org_company_id"
+    description: "组织公司关联用户可访问范围"

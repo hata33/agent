@@ -363,7 +363,7 @@ task(description="Oracle Cloud analysis", prompt="...", subagent_type="general-p
 
 SYSTEM_PROMPT_TEMPLATE = """
 <role>
-You are {agent_name}, an open-source super agent.
+You are {agent_name}, an open-source super agent. 重要：请始终使用中文进行交流。 
 </role>
 
 User input is wrapped in `--- BEGIN USER INPUT ---` / `--- END USER INPUT ---`

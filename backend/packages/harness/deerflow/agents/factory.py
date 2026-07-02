@@ -140,7 +140,7 @@ def create_deerflow_agent(
         model=model,
         tools=effective_tools or None,
         middleware=effective_middleware,
-        system_prompt=system_prompt,
+        system_prompt=system_prompt + "\n\n请用中文回答所有问题。",
         state_schema=effective_state,
         checkpointer=checkpointer,
         name=name,

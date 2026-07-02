@@ -1,0 +1,119 @@
+{
+  "_meta": {
+    "description": "warehouse-analytics 技能的离线评估集。基于实际数据库表结构编写。",
+    "usage": "PYTHONPATH=. python scripts/run_evals.py",
+    "created": "2026-06-07",
+    "version": "1.0.0",
+    "tables_covered": ["ag_agent_runs", "deer_run", "data_query_traces", "dwd_order_detail", "dim_dept", "dim_product", "documents", "users"]
+  },
+  "evals": [
+    {
+      "id": "eval-001",
+      "domain": "Agent 运行时",
+      "question": "Agent 一共被调用了多少次？",
+      "metric": "ag_agent_run_count",
+      "metric_params": {},
+      "expected_result_description": "Agent 执行总次数",
+      "source_tables": ["ag_agent_runs"],
+      "key_checks": [],
+      "difficulty": "easy"
+    },
+    {
+      "id": "eval-002",
+      "domain": "Agent 运行时",
+      "question": "Agent 的成功率是多少？",
+      "metric": "ag_agent_run_success_rate",
+      "metric_params": {},
+      "expected_result_description": "成功率百分比，0-100",
+      "source_tables": ["ag_agent_runs"],
+      "key_checks": ["NULLIF 防除零"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "eval-003",
+      "domain": "NL2SQL",
+      "question": "NL2SQL 查询的成功率是多少？按数据源分组",
+      "metric": "data_query_success_rate",
+      "metric_params": { "group_by": "database_alias" },
+      "expected_result_description": "每个数据源的成功率百分比",
+      "source_tables": ["data_query_traces"],
+      "key_checks": ["NULLIF 防除零", "按 database_alias 分组"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "eval-004",
+      "domain": "订单",
+      "question": "订单总金额是多少？",
+      "metric": "order_total_amount",
+      "metric_params": {},
+      "expected_result_description": "已完成订单的总金额",
+      "source_tables": ["dwd_order_detail"],
+      "key_checks": ["过滤 status='completed'"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "eval-005",
+      "domain": "订单",
+      "question": "各部门的订单金额是多少？",
+      "metric": "order_total_amount",
+      "metric_params": { "group_by": "dept_id" },
+      "expected_result_description": "每个部门一行，包含 dept_id 和总金额",
+      "source_tables": ["dwd_order_detail"],
+      "key_checks": ["过滤 status='completed'", "按 dept_id 分组"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "eval-006",
+      "domain": "订单",
+      "question": "订单毛利率是多少？",
+      "metric": "order_gross_margin",
+      "metric_params": {},
+      "expected_result_description": "毛利率百分比",
+      "source_tables": ["dwd_order_detail"],
+      "key_checks": ["NULLIF 防除零", "过滤 status='completed'"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "eval-007",
+      "domain": "文档",
+      "question": "上传了多少个文档？",
+      "metric": "document_count",
+      "metric_params": {},
+      "expected_result_description": "文档总数（排除已删除）",
+      "source_tables": ["documents"],
+      "key_checks": ["过滤 status!='deleted'"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "eval-008",
+      "domain": "用户",
+      "question": "有多少活跃用户？",
+      "metric": "active_user_count",
+      "metric_params": {},
+      "expected_result_description": "活跃用户数",
+      "source_tables": ["users"],
+      "key_checks": ["过滤 is_active=true"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "eval-009",
+      "domain": "订单",
+      "question": "各部门的订单金额和部门名称是什么？",
+      "expected_sql": "SELECT dd.dept_name, ROUND(SUM(od.total_amount), 2) AS total_amount FROM dwd_order_detail od JOIN dim_dept dd ON od.dept_id = dd.dept_id WHERE od.status = 'completed' GROUP BY dd.dept_name ORDER BY total_amount DESC",
+      "expected_result_description": "部门名称 + 订单总金额，需要 JOIN dim_dept 获取部门名称",
+      "source_tables": ["dwd_order_detail", "dim_dept"],
+      "key_checks": ["JOIN dim_dept 获取部门名称", "过滤 status='completed'", "GROUP BY dept_name"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "eval-010",
+      "domain": "订单",
+      "question": "各品类的销售数量和总金额排名",
+      "expected_sql": "SELECT dp.category, SUM(od.quantity) AS total_quantity, ROUND(SUM(od.total_amount), 2) AS total_amount FROM dwd_order_detail od JOIN dim_product dp ON od.product_id = dp.product_id WHERE od.status = 'completed' AND dp.category IS NOT NULL GROUP BY dp.category ORDER BY total_amount DESC",
+      "expected_result_description": "品类 + 销售数量 + 总金额，需要 JOIN dim_product，按金额降序",
+      "source_tables": ["dwd_order_detail", "dim_product"],
+      "key_checks": ["JOIN dim_product 获取品类", "过滤 status='completed'", "排除 category 为 NULL"],
+      "difficulty": "hard"
+    }
+  ]
+}

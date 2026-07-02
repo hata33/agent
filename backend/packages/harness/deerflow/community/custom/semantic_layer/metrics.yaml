@@ -1,0 +1,287 @@
+# Semantic Layer — 业务指标定义（人工治理版）
+#
+# ⚠️ 本文件曾由 generate_schema_docs.py 自动生成模板（SUM(列)+空过滤），
+# 那种模板对财务指标是错误的：它会对全表/全公司/全期间裸 SUM，且 time_column
+# 指向不存在的 report_date，导致语义层对这些指标彻底失效、简报回退到 nl2sql，
+# 进而生成"裸 SUM 全表"的垃圾 SQL（出现 毛利率=651%、资产负债率=5822% 这类）。
+# 本文件已人工治理为正确的业务指标定义。如需重新生成模板，请用
+#   `python scripts/generate_schema_docs.py --force`
+# 它会写出到 metrics_generated.yaml（不会覆盖本文件，除非加 --force）。
+#
+# === 数据模型要点（写新指标前必读）==========================================
+# 财务指标分两类来源表，**都没有 report_date 列**，时间用 (year, period) 二维表达：
+#
+# 1) sii_fin_indicator_monthly —— 财务核心金额（收入/利润/现金流）
+#    grain: (enterprise_id, record_year, record_period)
+#    record_period ∈ {TARGET(目标值), 01~12(月份), YEAR(全年)}
+#    value: main_income_amount / net_profit_amount / operating_cash_flow_amount / available_cash_amount
+#
+# 2) sii_company_finance_metric_fill —— 比率/周转/其他指标（毛利率、资产负债率…）
+#    grain: (year, period_value, company_id, metric_code)
+#    period_value ∈ {TARGET, 01~12, YEAR}
+#    value: final_calc_value(最终计算值，数值文本，需 ::numeric)
+#    过滤: deleted=0；status=启用；多版本时取最新(update_time)
+#
+# === 时间映射技巧 ============================================================
+# 工具会用 `time_column >= start_date AND time_column <= end_date` 过滤。
+# 这两张表没有日期列，故令 time_column = make_date(year, <period>::int, 1)，
+# 把 (year, period='04') 映射成 2026-04-01，日期过滤即可正确命中月份。
+# period 可能含 'TARGET'/'YEAR' 非数字值，用 CASE 兜底避免 ::int 报错。
+#
+# === 单值而非求和 ============================================================
+# value_sql 一律用 MAX(<单值>) —— 语义层期望每个(公司,期间,指标)返回一个权威值，
+# 不是把全表加起来。hygiene 过滤保证一个权威行后，MAX 即取出该值。
+#
+# === valid_range（合理性区间）================================================
+# 用于在查询结果上做异常标记(metric_query 返回 anomaly=true)，让简报把
+# 超出物理可能范围的值(如资产负债率 5822%)剔除/标红，而不是直接进正文。
+# ============================================================================
+
+metrics:
+  # ---------------------------------------------------------------------------
+  # 一、核心金额指标 — 来源 sii_fin_indicator_monthly
+  # ---------------------------------------------------------------------------
+
+  main_business_revenue:
+    description: 主营业务收入(万元)
+    aliases: ["主营业务收入", "营业收入", "收入", "营收", "MAIN_BUSINESS_REVENUE"]
+    table: sii_fin_indicator_monthly
+    value_sql: "MAX(main_income_amount)"
+    required_where:
+      - "record_period ~ '^[0-9]{1,2}$'"
+      - "is_deleted = 0"
+    time_column: "make_date(record_year, CASE WHEN record_period ~ '^[0-9]+$' THEN record_period::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: enterprise_id, column: enterprise_id, label: 企业ID}
+      - {name: record_year, column: record_year, label: 年份}
+    unit: 万元
+    category: 效益类
+    valid_range: [0, 100000000]
+
+  net_profit:
+    description: 归母净利润(万元)
+    aliases: ["归母净利润", "净利润", "NET_PROFIT_ATTRIBUTABLE_TO_PARENT"]
+    table: sii_fin_indicator_monthly
+    value_sql: "MAX(net_profit_amount)"
+    required_where:
+      - "record_period ~ '^[0-9]{1,2}$'"
+      - "is_deleted = 0"
+    time_column: "make_date(record_year, CASE WHEN record_period ~ '^[0-9]+$' THEN record_period::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: enterprise_id, column: enterprise_id, label: 企业ID}
+    unit: 万元
+    category: 效益类
+    valid_range: [-100000000, 100000000]
+
+  operating_cash_flow:
+    description: 经营活动净现金流(万元)
+    aliases: ["经营活动净现金流", "经营性净现金流", "OPERATING_NET_CASH_FLOW_EXCL_FUND_POOLING"]
+    table: sii_fin_indicator_monthly
+    value_sql: "MAX(operating_cash_flow_amount)"
+    required_where:
+      - "record_period ~ '^[0-9]{1,2}$'"
+      - "is_deleted = 0"
+    time_column: "make_date(record_year, CASE WHEN record_period ~ '^[0-9]+$' THEN record_period::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: enterprise_id, column: enterprise_id, label: 企业ID}
+    unit: 万元
+    category: 运营效率
+    valid_range: [-100000000, 100000000]
+
+  available_cash:
+    description: 可用货币资金(还原资金集中)(万元)
+    aliases: ["可用货币资金", "可用资金", "货币资金"]
+    table: sii_fin_indicator_monthly
+    value_sql: "MAX(available_cash_amount)"
+    required_where:
+      - "record_period ~ '^[0-9]{1,2}$'"
+      - "is_deleted = 0"
+    time_column: "make_date(record_year, CASE WHEN record_period ~ '^[0-9]+$' THEN record_period::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: enterprise_id, column: enterprise_id, label: 企业ID}
+    unit: 万元
+    category: 运营效率
+    valid_range: [0, 100000000]
+
+  # ---------------------------------------------------------------------------
+  # 二、比率 / 周转 / 其他指标 — 来源 sii_company_finance_metric_fill（按 metric_code）
+  #   每个 metric_code 一个指标；value 取 final_calc_value。
+  #   TODO: 多版本去重——当前用 MAX 取值；若上线后存在"草稿与审批并存"导致取到草稿，
+  #         需在 required_where 补 fill_status=<审批通过枚举>（枚举值待业务确认）。
+  # ---------------------------------------------------------------------------
+
+  gross_margin:
+    description: 毛利率(%)
+    aliases: ["毛利率", "GROSS_MARGIN"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'GROSS_MARGIN'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: "%"
+    category: 效益类
+    valid_range: [-100, 100]
+
+  core_business_profit_share:
+    description: 主业利润占总利润的比重(%)
+    aliases: ["主业利润占比", "主业利润占总利润的比重", "CORE_BUSINESS_PROFIT_SHARE_OF_TOTAL_PROFIT"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'CORE_BUSINESS_PROFIT_SHARE_OF_TOTAL_PROFIT'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: "%"
+    category: 效益类
+    valid_range: [0, 100]
+
+  asset_liability_ratio:
+    description: 资产负债率(%)
+    aliases: ["资产负债率", "ASSET_LIABILITY_RATIO"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'ASSET_LIABILITY_RATIO'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: "%"
+    category: 风险类
+    valid_range: [0, 100]
+
+  interest_bearing_debt_growth_rate:
+    description: 有息负债增长率(%)
+    aliases: ["有息负债增长率", "INTEREST_BEARING_DEBT_GROWTH_RATE"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'INTEREST_BEARING_DEBT_GROWTH_RATE'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: "%"
+    category: 风险类
+    valid_range: [-100, 500]
+
+  guarantee_to_net_assets_ratio:
+    description: 担保净资产比(%)
+    aliases: ["担保净资产比", "GUARANTEE_TO_NET_ASSETS_RATIO"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'GUARANTEE_TO_NET_ASSETS_RATIO'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: "%"
+    category: 风险类
+    valid_range: [0, 500]
+
+  inventory_turnover_ratio:
+    description: 存货周转率(次)
+    aliases: ["存货周转率", "INVENTORY_TURNOVER_RATIO"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'INVENTORY_TURNOVER_RATIO'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: 次
+    category: 运营效率
+    valid_range: [0, 1000]
+
+  ar_and_contract_assets_turnover_ratio:
+    description: 应收账款+合同资产周转率(次)
+    aliases: ["应收账款+合同资产周转率", "应收账款周转率", "AR_AND_CONTRACT_ASSETS_TURNOVER_RATIO"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'AR_AND_CONTRACT_ASSETS_TURNOVER_RATIO'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: 次
+    category: 运营效率
+    valid_range: [0, 1000]
+
+  operating_cash_ratio:
+    description: 营业现金比率(%)
+    aliases: ["营业现金比率", "OPERATING_CASH_RATIO"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'OPERATING_CASH_RATIO'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: "%"
+    category: 运营效率
+    valid_range: [-100, 100]
+
+  cash_coverage_ratio:
+    description: 现金保障倍数(倍)
+    aliases: ["现金保障倍数", "CASH_COVERAGE_RATIO"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'CASH_COVERAGE_RATIO'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: 倍
+    category: 运营效率
+    valid_range: [0, 1000]
+
+  cash_to_due_debt_ratio:
+    description: 现金到期债务比(倍)
+    aliases: ["现金到期债务比", "CASH_TO_DUE_DEBT_RATIO"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'CASH_TO_DUE_DEBT_RATIO'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: 倍
+    category: 运营效率
+    valid_range: [0, 1000]
+
+  debt_financed_operation:
+    description: 企业举债经营(标记)
+    aliases: ["企业举债经营", "DEBT_FINANCED_OPERATION_OF_ENTITY"]
+    table: sii_company_finance_metric_fill
+    value_sql: "MAX(final_calc_value::numeric)"
+    required_where:
+      - "metric_code = 'DEBT_FINANCED_OPERATION_OF_ENTITY'"
+      - "deleted = 0"
+      - "period_value ~ '^[0-9]{1,2}$'"
+    time_column: "make_date(\"year\", CASE WHEN period_value ~ '^[0-9]+$' THEN period_value::int ELSE 1 END, 1)"
+    dimensions:
+      - {name: company_id, column: company_id, label: 公司ID}
+    unit: ""
+    category: 其他
+    valid_range: [0, 1]

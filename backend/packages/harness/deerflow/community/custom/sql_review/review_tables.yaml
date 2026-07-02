@@ -1,0 +1,400 @@
+# SQL Review — 规范表和必须过滤条件
+#
+# 此文件定义了 sql_review 工具在对抗性审查时参照的规范表。
+# 当数据库表结构变更时，只需更新此文件，无需修改代码。
+#
+# 语法:
+#   table:          表名
+#   required_where: 该表查询时必须包含的过滤条件列表
+#   description:    表的用途说明（帮助审查员理解上下文）
+#   grain:          表的粒度（帮助审查员判断 JOIN 是否会导致膨胀）
+
+tables:
+- table: sii_enterprise
+  required_where:
+  - deleted = 0
+  description: 企业树（内部企业/部门树节点）
+  grain: 每行 = 一个企业树节点
+- table: sii_enterprise_default_role
+  required_where: []
+  description: 企业缺省角色配置表
+  grain: 每行 = 一个角色配置
+- table: sii_org_company
+  required_where:
+  - is_deleted = 0
+  description: 组织架构公司表 (AI查询时，涉及公司名匹配时先查此表获取 company_id)
+  grain: 每行 = 一个公司
+- table: sii_org_enterprise
+  required_where:
+  - is_deleted = 0
+  description: 企业基础信息全集表（工商画像主体）
+  grain: 每行 = 一个企业画像主体
+- table: sii_org_company_enterprise_rel
+  required_where: []
+  description: 系统组织公司与企业的关联表
+  grain: 每行 = 一条关联关系
+- table: sii_org_company_perf_scope
+  required_where:
+  - is_deleted = 0
+  description: 组织公司绩效范围配置
+  grain: 每行 = 一条配置记录
+- table: sii_org_shareholder
+  required_where:
+  - is_deleted = 0
+  description: 企业股东信息表
+  grain: 每行 = 一个股东持股记录
+- table: sii_org_board_structure
+  required_where:
+  - is_deleted = 0
+  description: 股东会/董事会成员结构分布表
+  grain: 每行 = 一条董事会成员记录
+- table: sii_org_director_executive
+  required_where:
+  - is_deleted = 0
+  description: 董事会/高管层信息表
+  grain: 每行 = 一条高管信息
+- table: sii_org_investment
+  required_where:
+  - is_deleted = 0
+  description: 企业对外投资信息表
+  grain: 每行 = 一笔对外投资
+- table: sii_org_equity_change
+  required_where:
+  - is_deleted = 0
+  description: 企业股权变动明细表
+  grain: 每行 = 一次股权变动
+- table: sii_org_business_contract
+  required_where:
+  - is_deleted = 0
+  description: 签约业务合同年报明细表
+  grain: 每行 = 一条合同记录
+- table: sii_org_basic_system
+  required_where:
+  - is_deleted = 0
+  description: 基本制度信息表(董事会/股东会通过)
+  grain: 每行 = 一项制度
+- table: sii_org_meeting
+  required_where:
+  - is_deleted = 0
+  description: 董事会会议记录
+  grain: 每行 = 一次会议
+- table: sii_org_meeting_proposal
+  required_where:
+  - is_deleted = 0
+  description: 董事会议案明细表
+  grain: 每行 = 一个议案
+- table: sii_org_qualification
+  required_where:
+  - is_deleted = 0
+  description: 企业资质信息表
+  grain: 每行 = 一项资质
+- table: sii_org_qualification_file
+  required_where: []
+  description: 企业资质附件表
+  grain: 每行 = 一个附件
+- table: sii_org_litigation
+  required_where:
+  - is_deleted = 0
+  description: 企业诉讼信息表
+  grain: 每行 = 一条诉讼记录
+- table: sii_org_strategy_agreement
+  required_where:
+  - is_deleted = 0
+  description: 战略合作协议签署记录表
+  grain: 每行 = 一份协议
+- table: sii_org_doc_registry
+  required_where:
+  - is_deleted = 0
+  description: 企业文档注册表(章程/协议/规划/计划)
+  grain: 每行 = 一份文档注册
+- table: sii_org_doc_version
+  required_where: []
+  description: 企业文档版本管理表
+  grain: 每行 = 一个文档版本
+- table: sii_finance_metric
+  required_where:
+  - deleted = 0
+  description: 财务指标表（基础指标全量表）
+  grain: 每行 = 一个财务指标
+- table: sii_finance_metric_alert
+  required_where:
+  - deleted = 0
+  description: 财务指标报警规则表
+  grain: 每行 = 一条报警规则
+- table: sii_finance_metric_calculate
+  required_where: []
+  description: 财务指标计算公式表
+  grain: 每行 = 一个计算公式
+- table: sii_finance_metric_check
+  required_where: []
+  description: 财务指标验证提示表
+  grain: 每行 = 一条验证规则
+- table: sii_finance_metric_combination_rel
+  required_where:
+  - deleted = 0
+  description: 财务指标-组合指标关系表
+  grain: 每行 = 一条指标关系
+- table: sii_finance_risk_type
+  required_where: []
+  description: 财务风险类型树
+  grain: 每行 = 一种风险类型
+- table: sii_company_finance_metric
+  required_where:
+  - deleted = 0
+  description: 企业财务指标库/公司指标配置表
+  grain: 每行 = 一家公司一个财年一个指标配置
+- table: sii_company_finance_metric_combination_rel
+  required_where:
+  - deleted = 0
+  description: 企业财务指标组合附属指标关系表
+  grain: 每行 = 一个企业财务主指标与一个附属基础指标的关系
+- table: sii_company_finance_metric_fill
+  required_where:
+  - deleted = 0
+  description: 企业财务指标填报主表（批次 + 最终计算/展示/亮灯结果）
+  grain: 每行 = 一次填报主记录
+- table: sii_company_finance_metric_fill_data
+  required_where:
+  - deleted = 0
+  description: 企业财务指标填报数据明细表
+  grain: 每行 = 一条填报数据
+- table: sii_company_finance_metric_fill_remark
+  required_where:
+  - deleted = 0
+  description: 企业财务指标填报备注表
+  grain: 每行 = 一个填报记录的备注
+- table: sii_company_finance_metric_budget_data
+  required_where:
+  - deleted = 0
+  description: 企业财务指标预算数据表
+  grain: 每行 = 一条预算数据
+- table: sii_company_finance_metric_alert
+  required_where: []
+  description: 企业财务指标报警记录表
+  grain: 每行 = 一条报警记录
+- table: sii_company_finance_metric_assessment
+  required_where: []
+  description: 企业财务指标评估表
+  grain: 每行 = 一条评估记录
+- table: sii_company_finance_metric_assessment_result
+  required_where: []
+  description: 企业财务指标评估结果表
+  grain: 每行 = 一条评估结果
+- table: sii_company_finance_metric_calculate
+  required_where: []
+  description: 企业财务指标计算配置表
+  grain: 每行 = 一个计算配置
+- table: sii_company_finance_metric_check
+  required_where: []
+  description: 企业财务指标检查表
+  grain: 每行 = 一条检查规则
+- table: sii_company_finance_metric_light
+  required_where: []
+  description: 企业财务指标信号灯表
+  grain: 每行 = 一条信号灯记录
+- table: sii_company_finance_metric_risk
+  required_where: []
+  description: 企业财务指标风险表
+  grain: 每行 = 一条风险记录
+- table: sii_company_finance_metric_history_data
+  required_where: []
+  description: 企业财务指标历史数据表
+  grain: 每行 = 一条历史数据
+- table: sii_company_finance_metric_fill_data_log
+  required_where: []
+  description: 企业财务指标填报数据变更日志
+  grain: 每行 = 一条变更日志
+- table: sii_company_finance_metric_fill_import_temp
+  required_where: []
+  description: 企业财务指标填报导入临时表
+  grain: 每行 = 一条导入临时数据
+- table: sii_fin_indicator_monthly
+  required_where:
+  - is_deleted = 0
+  description: 财务指标月度数据表
+  grain: 每行 = 一个指标一个月的数据
+- table: sii_fin_audit_report
+  required_where: []
+  description: 财务审计报告表
+  grain: 每行 = 一份审计报告
+- table: sii_inv_core_indicator
+  required_where: []
+  description: 投资企业核心指标信息表（动态列JSON存储）
+  grain: 每行 = 一家企业一年的核心指标
+- table: sii_inv_dict
+  required_where:
+  - is_deleted = 0
+  description: 投资业务数据字典表
+  grain: 每行 = 一条字典项
+- table: sii_inv_dividend_yearly
+  required_where:
+  - is_deleted = 0
+  description: 历年分红明细表
+  grain: 每行 = 一家公司一年的分红记录
+- table: sii_inv_ledger_yearly
+  required_where:
+  - is_deleted = 0
+  description: 历年追加投资明细表
+  grain: 每行 = 一家公司一年的投资记录
+- table: inv_project_kpi
+  required_where: []
+  description: 重点项目进展 / 重大项目 KPI 明细表
+  grain: 每行 = 一个项目里程碑的进展记录
+- table: sii_langchao_report
+  required_where: []
+  description: 浪潮财务报表定义表
+  grain: 每行 = 一张报表定义
+- table: sii_langchao_report_amount_col
+  required_where: []
+  description: 浪潮报表金额列配置表
+  grain: 每行 = 一列金额配置
+- table: sii_langchao_report_item
+  required_where: []
+  description: 浪潮报表项目表
+  grain: 每行 = 一个报表行项目
+- table: sii_langchao_report_item_rel
+  required_where: []
+  description: 浪潮报表项目与指标关系表
+  grain: 每行 = 一条报表-指标关联
+- table: sii_dept_assessment_dimension
+  required_where:
+  - is_deleted = 0
+  description: 部门考核维度定义表
+  grain: (考核评估相关)
+- table: sii_dept_assessment_milestone
+  required_where:
+  - is_deleted = 0
+  description: 考核任务里程碑表 (对规则目标的具体拆解节点)
+  grain: (考核评估相关)
+- table: sii_dept_assessment_milestone_remark
+  required_where:
+  - deleted = 0
+  description: 里程碑拆分备注表
+  grain: (考核评估相关)
+- table: sii_dept_assessment_result
+  required_where:
+  - is_deleted = 0
+  description: 考核结果主表 (规则层级，存储最终评分和亮灯状态)
+  grain: (考核评估相关)
+- table: sii_dept_assessment_result_detail
+  required_where:
+  - is_deleted = 0
+  description: 考核结果明细表 (里程碑层级，用于查看具体哪个节点拖了后腿)
+  grain: (考核评估相关)
+- table: sii_dept_assessment_rule
+  required_where:
+  - is_deleted = 0
+  description: 考核规则配置表 (定义年度目标值及算分逻辑)
+  grain: (考核评估相关)
+- table: sii_perf_assessment_completion_record
+  required_where:
+  - deleted = 0
+  description: sii_perf_assessment_completion_record
+  grain: (考核评估相关)
+- table: sii_perf_assessment_milestone
+  required_where:
+  - is_deleted = 0
+  description: 考核任务里程碑表 (对规则目标的具体拆解节点)
+  grain: (考核评估相关)
+- table: sii_perf_assessment_milestone_remark
+  required_where:
+  - deleted = 0
+  description: 里程碑拆分备注表
+  grain: (考核评估相关)
+- table: sii_perf_assessment_result
+  required_where:
+  - is_deleted = 0
+  description: 考核结果主表 (规则层级，存储最终评分和亮灯状态)
+  grain: (考核评估相关)
+- table: sii_perf_assessment_result_detail
+  required_where:
+  - is_deleted = 0
+  description: 考核结果明细表 (里程碑层级，用于查看具体哪个节点拖了后腿)
+  grain: (考核评估相关)
+- table: sii_perf_assessment_rule
+  required_where:
+  - is_deleted = 0
+  description: 考核规则配置表 (定义年度目标值及算分逻辑)
+  grain: (考核评估相关)
+- table: sii_perf_indicator_meta
+  required_where:
+  - is_deleted = 0
+  description: 考核指标元数据表 (绩效指标定义)
+  grain: (考核评估相关)
+- table: sii_dept_indicator_meta
+  required_where: []
+  description: 部门指标元数据表
+  grain: 每行 = 一个部门指标定义
+- table: sii_sys_file_upload_log
+  required_where: []
+  description: 统一文件上传日志表
+  grain: 每行 = 一次文件上传
+- table: sii_alarm_light_adjust_record
+  required_where: []
+  description: 预警灯调整记录表
+  grain: 每行 = 一次调整记录
+- table: sii_user_org_company_scope
+  required_where: []
+  description: 用户可访问企业公司范围表
+  grain: 每行 = 一条用户-公司范围
+- table: system_users
+  required_where:
+  - deleted = 0
+  description: 系统用户表
+  grain: 每行 = 一个用户
+  note: status=0 表示启用，统计活跃用户加 status=0
+- table: system_dept
+  required_where:
+  - deleted = 0
+  description: 部门表
+  grain: 每行 = 一个部门
+- table: system_post
+  required_where:
+  - deleted = 0
+  description: 岗位信息表
+  grain: 每行 = 一个岗位
+- table: system_user_post
+  required_where:
+  - deleted = 0
+  description: 用户岗位关联表
+  grain: 每行 = 一条用户-岗位关系
+- table: system_dict_data
+  required_where:
+  - deleted = 0
+  description: 字典数据表
+  grain: 每行 = 一条字典数据
+- table: system_dict_type
+  required_where:
+  - deleted = 0
+  description: 字典类型表
+  grain: 每行 = 一种字典类型
+- table: system_role
+  required_where:
+  - deleted = 0
+  description: 角色信息表
+  grain: 每行 = 一个角色
+- table: system_menu
+  required_where:
+  - deleted = 0
+  description: 菜单权限表
+  grain: 每行 = 一个菜单或权限节点
+- table: system_role_menu
+  required_where:
+  - deleted = 0
+  description: 角色菜单关联表
+  grain: 每行 = 一条角色-菜单关系
+- table: system_tenant
+  required_where:
+  - deleted = 0
+  description: 租户表
+  grain: 每行 = 一个租户
+- table: system_tenant_package
+  required_where:
+  - deleted = 0
+  description: 租户套餐表
+  grain: 每行 = 一个租户套餐
+- table: system_user_role
+  required_where:
+  - deleted = 0
+  description: 用户角色关联表
+  grain: 每行 = 一条用户-角色关系

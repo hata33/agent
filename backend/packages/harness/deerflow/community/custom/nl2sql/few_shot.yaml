@@ -1,0 +1,96 @@
+# Few-shot 示例 — NL2SQL 参考示例
+#
+# 每条示例包含用户问题（question）和对应的正确 SQL。
+# NL2SQL 工具在生成 SQL 前，会从本文件中选取关键词匹配的示例注入 prompt。
+# 当表结构变更时，更新此文件即可。
+#
+# keywords: 用于匹配用户问题的关键词（中文为主）
+# question: 示例用户问题
+# sql: 正确的 SQL 语句
+
+examples:
+  # ============================================================
+  # 财务核心指标
+  # ============================================================
+  - keywords: ["营收", "收入", "营业收入", "主营"]
+    question: "各企业2025年主营业务收入合计是多少？"
+    sql: "SELECT c.org_name AS 企业名称, SUM(f.main_income_amount) AS 主营业务收入万元 FROM sii_fin_indicator_monthly f JOIN sii_org_enterprise e ON f.enterprise_id = e.id JOIN sii_org_company_enterprise_rel r ON e.id = r.enterprise_id JOIN sii_org_company c ON r.org_company_id = c.company_id WHERE f.is_deleted = 0 AND f.record_period NOT IN ('TARGET') AND f.record_year = 2025 GROUP BY c.org_name ORDER BY 主营业务收入万元 DESC"
+
+  - keywords: ["净利润", "利润", "归母"]
+    question: "2025年各企业的净利润排名"
+    sql: "SELECT c.org_name AS 企业名称, SUM(f.net_profit_amount) AS 归母净利润万元 FROM sii_fin_indicator_monthly f JOIN sii_org_enterprise e ON f.enterprise_id = e.id JOIN sii_org_company_enterprise_rel r ON e.id = r.enterprise_id JOIN sii_org_company c ON r.org_company_id = c.company_id WHERE f.is_deleted = 0 AND f.record_period NOT IN ('TARGET') AND f.record_year = 2025 GROUP BY c.org_name ORDER BY 归母净利润万元 DESC"
+
+  - keywords: ["目标", "完成率", "达成"]
+    question: "各企业2025年营业收入目标达成率"
+    sql: "SELECT c.org_name AS 企业名称, MAX(CASE WHEN f.record_period = 'TARGET' THEN f.main_income_amount END) AS 目标值万元, SUM(CASE WHEN f.record_period NOT IN ('TARGET') THEN f.main_income_amount ELSE 0 END) AS 实际值万元, CASE WHEN MAX(CASE WHEN f.record_period = 'TARGET' THEN f.main_income_amount END) > 0 THEN ROUND(SUM(CASE WHEN f.record_period NOT IN ('TARGET') THEN f.main_income_amount ELSE 0 END)::numeric / MAX(CASE WHEN f.record_period = 'TARGET' THEN f.main_income_amount END) * 100, 2) ELSE 0 END AS 达成率 FROM sii_fin_indicator_monthly f JOIN sii_org_enterprise e ON f.enterprise_id = e.id JOIN sii_org_company_enterprise_rel r ON e.id = r.enterprise_id JOIN sii_org_company c ON r.org_company_id = c.company_id WHERE f.is_deleted = 0 AND f.record_year = 2025 GROUP BY c.org_name ORDER BY 达成率 DESC"
+
+  - keywords: ["现金流", "经营", "净现金流"]
+    question: "2025年各企业经营性净现金流"
+    sql: "SELECT c.org_name AS 企业名称, SUM(f.operating_cash_flow_amount) AS 经营净现金流万元 FROM sii_fin_indicator_monthly f JOIN sii_org_enterprise e ON f.enterprise_id = e.id JOIN sii_org_company_enterprise_rel r ON e.id = r.enterprise_id JOIN sii_org_company c ON r.org_company_id = c.company_id WHERE f.is_deleted = 0 AND f.record_period NOT IN ('TARGET') AND f.record_year = 2025 GROUP BY c.org_name ORDER BY 经营净现金流万元 DESC"
+
+  - keywords: ["月度", "月", "趋势", "环比"]
+    question: "某企业2025年各月营业收入趋势"
+    sql: "SELECT f.record_period AS 月份, SUM(f.main_income_amount) AS 营业收入万元 FROM sii_fin_indicator_monthly f WHERE f.is_deleted = 0 AND f.record_period NOT IN ('TARGET', 'YEAR') AND f.record_year = 2025 AND f.enterprise_id = :enterprise_id GROUP BY f.record_period ORDER BY f.record_period"
+
+  # ============================================================
+  # 投资管理
+  # ============================================================
+  - keywords: ["投资", "总额", "累计", "台账"]
+    question: "各企业历年投资累计总额是多少？"
+    sql: "SELECT c.org_name AS 企业名称, SUM(y.investment_amount) AS 历年投资合计万元, SUM(y.cash_investment) AS 现金出资万元, SUM(y.non_cash_investment) AS 非现金出资万元 FROM sii_inv_ledger_yearly y JOIN sii_org_company c ON y.company_id = c.company_id WHERE y.is_deleted = 0 GROUP BY c.org_name ORDER BY 历年投资合计万元 DESC"
+
+  - keywords: ["分红", "年度分红", "分红金额"]
+    question: "各企业历年分红总额"
+    sql: "SELECT c.org_name AS 企业名称, d.year AS 年度, SUM(d.dividend_amount) AS 分红金额万元 FROM sii_inv_dividend_yearly d JOIN sii_org_company c ON d.company_id = c.company_id WHERE d.is_deleted = 0 GROUP BY c.org_name, d.year ORDER BY c.org_name, d.year"
+
+  - keywords: ["年度投资", "追加", "增资"]
+    question: "各企业2025年新增投资情况"
+    sql: "SELECT c.org_name AS 企业名称, ly.year AS 年度, SUM(ly.investment_amount) AS 新增投资万元, SUM(ly.cash_investment) AS 现金出资万元, SUM(ly.non_cash_investment) AS 非现金出资万元 FROM sii_inv_ledger_yearly ly JOIN sii_org_company c ON ly.company_id = c.company_id WHERE ly.is_deleted = 0 AND ly.year = 2025 GROUP BY c.org_name, ly.year ORDER BY 新增投资万元 DESC"
+
+  # ============================================================
+  # 对外投资与股权
+  # ============================================================
+  - keywords: ["对外投资", "被投", "认缴", "持股"]
+    question: "某企业对外投资列表（含认缴出资和持股比例）"
+    sql: "SELECT i.invested_company_name AS 被投企业, i.capital_contribution AS 认缴出资万元, i.share_ratio AS 持股比例, i.status AS 经营状态, i.industry_category AS 行业 FROM sii_org_investment i WHERE i.is_deleted = 0 AND i.enterprise_id = :enterprise_id ORDER BY i.capital_contribution DESC"
+
+  - keywords: ["股权变动", "估值", "交易"]
+    question: "最近的股权变动记录"
+    sql: "SELECT e.name AS 企业名称, ec.change_date AS 变动日期, ec.change_type AS 变动类型, ec.valuation_amount AS 估值万元, ec.transaction_amount AS 交易金额万元, ec.invest_income_amount AS 投资收益万元 FROM sii_org_equity_change ec JOIN sii_org_enterprise e ON ec.enterprise_id = e.id WHERE ec.is_deleted = 0 ORDER BY ec.change_date DESC LIMIT 20"
+
+  # ============================================================
+  # 合同
+  # ============================================================
+  - keywords: ["合同", "签约", "板块", "新签"]
+    question: "各企业2025年新签合同总额（按板块汇总）"
+    sql: "SELECT c.org_name AS 企业名称, SUM(COALESCE(bc.sector_1_amount,0)) AS 板块1, SUM(COALESCE(bc.sector_2_amount,0)) AS 板块2, SUM(COALESCE(bc.sector_3_amount,0)) AS 板块3, SUM(COALESCE(bc.sector_4_amount,0)) AS 板块4, SUM(COALESCE(bc.sector_1_amount,0)+COALESCE(bc.sector_2_amount,0)+COALESCE(bc.sector_3_amount,0)+COALESCE(bc.sector_4_amount,0)) AS 合同总额 FROM sii_org_business_contract bc JOIN sii_org_enterprise e ON bc.enterprise_id = e.id JOIN sii_org_company_enterprise_rel r ON e.id = r.enterprise_id JOIN sii_org_company c ON r.org_company_id = c.company_id WHERE bc.is_deleted = 0 AND bc.record_year = 2025 AND bc.record_period NOT IN ('TARGET') GROUP BY c.org_name ORDER BY 合同总额 DESC"
+
+  # ============================================================
+  # 企业治理
+  # ============================================================
+  - keywords: ["股东", "持股比例", "国资"]
+    question: "某企业的股东构成及持股比例"
+    sql: "SELECT s.shareholder_name AS 股东名称, s.share_ratio AS 持股比例, s.shares_count AS 持股数量万股, s.share_type AS 股份类型, CASE WHEN s.is_state_owned = 1 THEN '是' ELSE '否' END AS 是否国资 FROM sii_org_shareholder s WHERE s.is_deleted = 0 AND s.enterprise_id = :enterprise_id ORDER BY s.share_ratio DESC"
+
+  - keywords: ["董事", "高管", "董事会", "总经理"]
+    question: "某企业的高管团队"
+    sql: "SELECT d.person_name AS 姓名, d.position AS 职务, d.affiliated_company AS 所属公司, d.term_end_date AS 任期截止 FROM sii_org_director_executive d WHERE d.is_deleted = 0 AND d.enterprise_id = :enterprise_id ORDER BY d.position"
+
+  - keywords: ["会议", "议案", "董事会"]
+    question: "某企业最近的董事会会议及议案"
+    sql: "SELECT m.meeting_name AS 会议名称, m.meeting_type AS 会议类型, m.scheduled_time AS 时间, p.proposal_name AS 议案名称, p.proposal_type AS 议案类型 FROM sii_org_meeting m LEFT JOIN sii_org_meeting_proposal p ON m.id = p.meeting_id WHERE m.is_deleted = 0 AND m.enterprise_id = :enterprise_id ORDER BY m.scheduled_time DESC LIMIT 10"
+
+  # ============================================================
+  # 绩效考核
+  # ============================================================
+  - keywords: ["考核", "绩效", "评分", "亮灯"]
+    question: "某企业最新考核结果"
+    sql: "SELECT c.org_name AS 企业名称, r.batch_no AS 考核批次, r.total_score AS 最终评分, r.traffic_light_status AS 信号灯 FROM sii_perf_assessment_result r JOIN sii_org_company c ON r.target_company_id = c.company_id WHERE r.is_deleted = 0 AND r.target_company_id = :company_id ORDER BY r.update_time DESC, r.id DESC LIMIT 5"
+
+  - keywords: ["用户数", "活跃", "注册"]
+    question: "系统用户统计"
+    sql: "SELECT COUNT(*) AS 总用户数, COUNT(*) FILTER (WHERE status = 0) AS 启用用户数, COUNT(*) FILTER (WHERE status = 1) AS 禁用用户数 FROM system_users WHERE deleted = 0"
+
+  - keywords: ["用户", "角色", "岗位", "菜单", "权限"]
+    question: "查询某个用户的角色、岗位和菜单权限"
+    sql: "SELECT u.id AS 用户ID, u.username AS 账号, r.name AS 角色名称, p.name AS 岗位名称, m.permission AS 权限标识 FROM system_users u LEFT JOIN system_user_role ur ON u.id = ur.user_id AND ur.deleted = 0 LEFT JOIN system_role r ON ur.role_id = r.id AND r.deleted = 0 AND r.status = 0 LEFT JOIN system_user_post up ON u.id = up.user_id AND up.deleted = 0 LEFT JOIN system_post p ON up.post_id = p.id AND p.deleted = 0 AND p.status = 0 LEFT JOIN system_role_menu rm ON r.id = rm.role_id AND rm.deleted = 0 LEFT JOIN system_menu m ON rm.menu_id = m.id AND m.deleted = 0 AND m.status = 0 WHERE u.deleted = 0 AND u.id = :user_id"

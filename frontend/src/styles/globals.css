@@ -223,6 +223,7 @@
 }
 
 :root {
+  --primary: #19588D;
   --radius: 0.625rem;
   --background: oklch(0.9855 0.0098 87.47);
   --foreground: oklch(0.145 0 0);
@@ -424,4 +425,5 @@
   --container-width-sm: calc(var(--spacing) * 144);
   --container-width-md: calc(var(--spacing) * 204);
   --container-width-lg: calc(var(--spacing) * 256);
+  --primary: #1C90ED;
 }

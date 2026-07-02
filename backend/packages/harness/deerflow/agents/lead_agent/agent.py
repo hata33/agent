@@ -528,7 +528,7 @@ def _make_lead_agent(config: RunnableConfig, *, app_config: AppConfig):
                 available_skills=set(_BOOTSTRAP_SKILL_NAMES),
                 app_config=resolved_app_config,
                 deferred_names=setup.deferred_names,
-            ),
+            )+ "\n\n请用中文回答所有问题。",
             state_schema=ThreadState,
         )
 
@@ -557,6 +557,6 @@ def _make_lead_agent(config: RunnableConfig, *, app_config: AppConfig):
             available_skills=available_skills,
             app_config=resolved_app_config,
             deferred_names=setup.deferred_names,
-        ),
+        )+ "\n\n请用中文回答所有问题。",
         state_schema=ThreadState,
     )

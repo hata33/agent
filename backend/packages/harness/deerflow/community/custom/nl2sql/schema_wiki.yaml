@@ -1,0 +1,138 @@
+# Schema Wiki — 业务域索引
+# 由 generate_schema_wiki.py 离线生成模板 + 手动调整
+# 用于 NL2SQL 运行时路由用户问题到正确的业务域
+
+domains:
+  - name: 财务核心指标
+    description: "企业月度/年度财务核心指标（营业收入、净利润、现金流、货币资金等）"
+    keywords: ["营收", "收入", "营业收入", "主营收入", "净利润", "利润", "现金流", "货币资金", "财务指标", "月度", "年度", "目标值", "实际值", "完成率"]
+    tables:
+      - sii_fin_indicator_monthly
+      - sii_finance_metric
+      - sii_finance_metric_alert
+      - sii_finance_metric_calculate
+      - sii_finance_metric_check
+      - sii_finance_metric_combination_rel
+      - sii_finance_risk_type
+
+  - name: 企业财务填报
+    description: "企业财务指标填报数据、预算数据、信号灯评估"
+    keywords: ["填报", "预算", "信号灯", "预警", "指标值", "财务数据", "填报数据", "预算值", "评估", "评分"]
+    tables:
+      - sii_company_finance_metric
+      - sii_company_finance_metric_combination_rel
+      - sii_company_finance_metric_fill
+      - sii_company_finance_metric_fill_data
+      - sii_company_finance_metric_fill_remark
+      - sii_company_finance_metric_fill_data_log
+      - sii_company_finance_metric_fill_import_temp
+      - sii_company_finance_metric_budget_data
+      - sii_company_finance_metric_alert
+      - sii_company_finance_metric_assessment
+      - sii_company_finance_metric_assessment_result
+      - sii_company_finance_metric_calculate
+      - sii_company_finance_metric_check
+      - sii_company_finance_metric_light
+      - sii_company_finance_metric_risk
+      - sii_company_finance_metric_history_data
+      - sii_fin_indicator_monthly
+      - sii_fin_audit_report
+
+  - name: 投资管理
+    description: "年度投资、分红、核心指标、重点项目进展/重大项目考核"
+    keywords: ["投资", "台账", "分红", "出资", "认缴", "投后管理", "投资组合", "追加投资", "现金出资", "重点项目", "重大项目", "KPI"]
+    tables:
+      - sii_inv_ledger_yearly
+      - sii_inv_dividend_yearly
+      - sii_inv_core_indicator
+      - sii_inv_dict
+      - inv_project_kpi
+
+  - name: 组织与企业治理
+    description: "组织架构、内部企业树、企业画像、股东、董事会、高管、对外投资"
+    keywords: ["企业", "公司", "组织", "架构", "股东", "持股", "董事会", "高管", "董事", "董事长", "总经理", "法定代表人", "注册资本", "成立日期", "信用代码"]
+    tables:
+      - sii_enterprise
+      - sii_enterprise_default_role
+      - sii_org_company
+      - sii_org_enterprise
+      - sii_org_company_enterprise_rel
+      - sii_org_company_perf_scope
+      - sii_org_shareholder
+      - sii_org_board_structure
+      - sii_org_director_executive
+      - sii_org_basic_system
+      - sii_user_org_company_scope
+
+  - name: 对外投资与股权
+    description: "企业对外投资、股权变动、业务合同"
+    keywords: ["对外投资", "被投企业", "股权变动", "估值", "股权转让", "合同", "签约", "板块", "业务合同"]
+    tables:
+      - sii_org_investment
+      - sii_org_equity_change
+      - sii_org_business_contract
+
+  - name: 会议与议案
+    description: "董事会会议、议案、决议"
+    keywords: ["会议", "议案", "决议", "董事会", "股东会", "提案", "议题", "审议"]
+    tables:
+      - sii_org_meeting
+      - sii_org_meeting_proposal
+
+  - name: 文档与资质
+    description: "企业文档管理、资质证书、诉讼信息、战略合作"
+    keywords: ["文档", "章程", "协议", "资质", "证书", "诉讼", "法律", "合作", "战略", "规划"]
+    tables:
+      - sii_org_doc_registry
+      - sii_org_doc_version
+      - sii_org_qualification
+      - sii_org_qualification_file
+      - sii_org_litigation
+      - sii_org_strategy_agreement
+
+  - name: 浪潮财务报表
+    description: "浪潮系统的财务报表定义和项目配置"
+    keywords: ["浪潮", "报表", "报表项目", "金额列"]
+    tables:
+      - sii_langchao_report
+      - sii_langchao_report_amount_col
+      - sii_langchao_report_item
+      - sii_langchao_report_item_rel
+
+  - name: 绩效考核
+    description: "部门考核、企业考核、指标评估、里程碑"
+    keywords: ["考核", "绩效", "KPI", "评分", "评估", "里程碑", "目标", "完成情况", "部门考核", "亮灯"]
+    tables:
+      - sii_perf_assessment_completion_record
+      - sii_perf_assessment_milestone
+      - sii_perf_assessment_milestone_remark
+      - sii_perf_assessment_result
+      - sii_perf_assessment_result_detail
+      - sii_perf_assessment_rule
+      - sii_perf_indicator_meta
+      - sii_dept_assessment_dimension
+      - sii_dept_assessment_milestone
+      - sii_dept_assessment_milestone_remark
+      - sii_dept_assessment_result
+      - sii_dept_assessment_result_detail
+      - sii_dept_assessment_rule
+      - sii_dept_indicator_meta
+      - sii_alarm_light_adjust_record
+
+  - name: 系统管理
+    description: "系统用户、部门岗位、角色菜单、字典、租户套餐、配置"
+    keywords: ["用户", "角色", "权限", "菜单", "部门", "岗位", "字典", "配置", "租户", "套餐", "文件上传"]
+    tables:
+      - system_users
+      - system_dept
+      - system_post
+      - system_user_post
+      - system_role
+      - system_role_menu
+      - system_dict_data
+      - system_dict_type
+      - system_menu
+      - system_tenant
+      - system_tenant_package
+      - system_user_role
+      - sii_sys_file_upload_log
