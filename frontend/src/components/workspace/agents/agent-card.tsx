@@ -59,7 +59,7 @@ function TruncatedTooltip({
           const el = e.currentTarget;
           setTruncated(
             el.scrollWidth > el.clientWidth ||
-              el.scrollHeight > el.clientHeight,
+            el.scrollHeight > el.clientHeight,
           );
         }}
       >
@@ -130,9 +130,9 @@ export function AgentCard({ agent }: AgentCardProps) {
                 <BotIcon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <TruncatedTooltip text={agent.name}>
+                <TruncatedTooltip text={agent.zhname}>
                   <CardTitle className="truncate text-base">
-                    {agent.name}
+                    {agent.zhname}
                   </CardTitle>
                 </TruncatedTooltip>
                 {agent.model && (

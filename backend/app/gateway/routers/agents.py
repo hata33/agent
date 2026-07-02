@@ -28,6 +28,8 @@ class AgentResponse(BaseModel):
     model: str | None = Field(default=None, description="Optional model override")
     tool_groups: list[str] | None = Field(default=None, description="Optional tool group whitelist")
     skills: list[str] | None = Field(default=None, description="Optional skill whitelist (None=all, []=none)")
+    group: str | None = Field(default=None, description="Optional group label for display/categorization")
+    zhname: str | None = Field(default=None, description="zhname")
     soul: str | None = Field(default=None, description="SOUL.md content")
 
 
@@ -100,6 +102,8 @@ def _agent_config_to_response(agent_cfg: AgentConfig, include_soul: bool = False
         model=agent_cfg.model,
         tool_groups=agent_cfg.tool_groups,
         skills=agent_cfg.skills,
+        group=agent_cfg.group,
+        zhname=agent_cfg.zhname,
         soul=soul,
     )
 
@@ -334,6 +338,12 @@ async def update_agent(name: str, request: AgentUpdateRequest) -> AgentResponse:
                 new_skills = agent_cfg.skills
             if new_skills is not None:
                 updated["skills"] = new_skills
+
+            # Preserve group across config updates (group is not yet exposed in the update request)
+            if agent_cfg.group is not None:
+                updated["group"] = agent_cfg.group
+            if agent_cfg.zhname is not None:
+                updated["zhname"] = agent_cfg.zhname
 
             config_file = agent_dir / "config.yaml"
             with open(config_file, "w", encoding="utf-8") as f:

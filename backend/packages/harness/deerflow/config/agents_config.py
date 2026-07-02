@@ -47,6 +47,9 @@ class AgentConfig(BaseModel):
     # - [] (explicit empty list): disable all skills
     # - ["skill1", "skill2"]: load only the specified skills
     skills: list[str] | None = None
+    # Optional group label for display/categorization only; does not affect agent behavior.
+    group: str | None = None
+    zhname: str | None = None
 
 
 def resolve_agent_dir(name: str, *, user_id: str | None = None) -> Path:

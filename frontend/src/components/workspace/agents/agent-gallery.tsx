@@ -57,9 +57,30 @@ export function AgentGallery() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {agents.map((agent) => (
-              <AgentCard key={agent.name} agent={agent} />
+          <div className="space-y-4">
+            {Object.entries(
+              agents.reduce((groups, agent) => {
+                const group = agent.group || '未分组';
+                if (!groups[group]) groups[group] = [];
+                groups[group].push(agent);
+                return groups;
+              }, {} as Record<string, typeof agents>)
+            ).map(([groupName, groupAgents]) => (
+              <div key={groupName}>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="font-medium text-sm text-gray-600">
+                    {groupName}
+                  </span>
+                  <span className="text-xs text-gray-400">
+                    ({groupAgents.length})
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {groupAgents.map((agent) => (
+                    <AgentCard key={agent.name} agent={agent} />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         )}
