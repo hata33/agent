@@ -354,4 +354,27 @@ def build_subagent_runtime_middlewares(
 
         middlewares.append(SafetyFinishReasonMiddleware.from_config(safety_config))
 
+    # DeerFlowSummarizationMiddleware — subagents inherit none of the lead's
+    # context compaction today (#3875 Phase 3): a deep-research subagent
+    # (``max_turns`` up to 150) can accumulate >1M cumulative input before
+    # max_turns/timeout/token_budget engage, even though Phase 2's budget now
+    # caps the pathological tail. Mirror the lead chain by gating on the SAME
+    # ``app_config.summarization.enabled`` switch (per maintainer guidance in
+    # #3875) so a single config covers both chains — no separate
+    # ``subagents.summarization`` field. The shared factory returns ``None``
+    # when summarization is disabled, so this is a pure no-op when the switch
+    # is off. Trigger/keep/model/prompt all come from the same
+    # ``summarization`` config the lead reads, so the two chains cannot drift.
+    # The middleware rewrites history via ``RemoveMessage(id=REMOVE_ALL_MESSAGES)``,
+    # which shrinks the messages channel mid-run;
+    # ``capture_new_step_messages`` must tolerate that contraction (see
+    # ``step_events.py``) or it drops steps captured after the compaction
+    # point. It does not implement ``consume_stop_reason``, so it does not
+    # interfere with the Phase 2 guard-cap stop-reason channel.
+    from deerflow.agents.middlewares.summarization_middleware import create_summarization_middleware
+
+    summarization_middleware = create_summarization_middleware(app_config=app_config)
+    if summarization_middleware is not None:
+        middlewares.append(summarization_middleware)
+
     return middlewares

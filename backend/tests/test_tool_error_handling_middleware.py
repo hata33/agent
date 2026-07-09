@@ -610,6 +610,53 @@ def test_subagent_runtime_middlewares_place_loop_detection_before_safety_finish(
     assert loop_idx < safety_idx
 
 
+def test_subagent_runtime_middlewares_attach_summarization_when_enabled(monkeypatch):
+    """Subagents must inherit the lead's DeerFlowSummarizationMiddleware so a
+    long-running deep-research subagent compacts its context before it
+    accumulates pathological input (#3875 Phase 3). Gated on the SAME
+    ``summarization.enabled`` switch the lead reads — one config covers both
+    chains. The factory is patched at its source module so the test does not
+    depend on a real chat model; only the gating + wiring is asserted."""
+    from deerflow.agents.middlewares import summarization_middleware as sm
+
+    sentinel = object()
+    captured: dict[str, object] = {}
+
+    def fake_create_summarization_middleware(*, app_config=None, keep=None):
+        captured["app_config"] = app_config
+        captured["keep"] = keep
+        return sentinel
+
+    # summarization is enabled by default False; flip it on so the factory path
+    # is taken (the factory early-returns None when disabled).
+    from deerflow.config.summarization_config import SummarizationConfig
+
+    app_config = _make_app_config().model_copy(update={"summarization": SummarizationConfig(enabled=True)})
+    monkeypatch.setattr(sm, "create_summarization_middleware", fake_create_summarization_middleware)
+    _stub_runtime_middleware_imports(monkeypatch)
+
+    middlewares = build_subagent_runtime_middlewares(app_config=app_config, model_name="test-model")
+
+    # The shared factory received the same app_config the builder did (no lead
+    # wrapper, no config drift between the two chains).
+    assert captured["app_config"] is app_config
+    assert sentinel in middlewares
+
+
+def test_subagent_runtime_middlewares_omit_summarization_when_factory_returns_none(monkeypatch):
+    """When ``summarization.enabled`` is False the shared factory returns None and
+    the subagent chain must NOT carry a summarization middleware — the default
+    state, since SummarizationConfig.enabled defaults to False."""
+    from deerflow.agents.middlewares.summarization_middleware import DeerFlowSummarizationMiddleware
+
+    app_config = _make_app_config()  # summarization.enabled defaults to False
+    _stub_runtime_middleware_imports(monkeypatch)
+
+    middlewares = build_subagent_runtime_middlewares(app_config=app_config, model_name="test-model")
+
+    assert not any(isinstance(m, DeerFlowSummarizationMiddleware) for m in middlewares)
+
+
 def test_lead_runtime_chain_finds_historical_uploads_under_lazy_init_false(tmp_path, monkeypatch):
     """Integration anchor for the ThreadData → Uploads ordering.
 

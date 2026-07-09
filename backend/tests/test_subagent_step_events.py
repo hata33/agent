@@ -243,6 +243,49 @@ def test_capture_new_step_messages_is_noop_on_values_reyield():
     assert len(captured) == 1
 
 
+def test_capture_new_step_messages_handles_history_contraction():
+    # Regression for #3875 Phase 3: DeerFlowSummarizationMiddleware rewrites the
+    # messages channel via RemoveMessage(id=REMOVE_ALL_MESSAGES), which shrinks
+    # len(messages) below the cursor we were tracking. Without a contraction
+    # reset, every step appended AFTER the compaction is dropped until total
+    # overtakes the stale cursor, and the summary message itself is mis-handled.
+    captured: list[dict] = []
+    seen: set[str] = set()
+
+    # Pre-compaction: a normal growing turn captures 3 steps (cursor → 3).
+    before = [
+        HumanMessage(content="do research", id="h-1"),
+        AIMessage(content="searching", id="ai-1"),
+        ToolMessage(content="r1", tool_call_id="c1", name="web_search", id="tool-1"),
+        AIMessage(content="done turn", id="ai-2"),
+    ]
+    processed = capture_new_step_messages(before, captured, seen, 0)
+    assert processed == 4
+    assert [c["id"] for c in captured] == ["ai-1", "tool-1", "ai-2"]
+
+    # Compaction rewrites the channel to a single summary AIMessage — length
+    # drops from 4 to 1, below the cursor. The summary is a NEW step (new id),
+    # so it must be captured, and the cursor must reset to the new tail.
+    compacted = [AIMessage(content="summary of prior turns", id="ai-summary")]
+    processed = capture_new_step_messages(compacted, captured, seen, processed)
+    assert processed == 1
+    assert "ai-summary" in [c["id"] for c in captured]
+    # Pre-compaction steps are NOT re-emitted (dedup by id).
+    assert [c["id"] for c in captured].count("ai-1") == 1
+
+    # Post-compaction growth: a new turn appends after the summary. This is the
+    # bug the fix targets — without the reset, processed_count stays at 4,
+    # total (2) never exceeds it, and ai-3 is silently dropped.
+    after = [
+        compacted[0],
+        ToolMessage(content="r2", tool_call_id="c2", name="read_file", id="tool-2"),
+        AIMessage(content="final answer", id="ai-3"),
+    ]
+    processed = capture_new_step_messages(after, captured, seen, processed)
+    assert processed == 3
+    assert [c["id"] for c in captured] == ["ai-1", "tool-1", "ai-2", "ai-summary", "tool-2", "ai-3"]
+
+
 def test_run_event_for_task_started():
     record = subagent_run_event({"type": "task_started", "task_id": "call_1", "description": "research X"})
 

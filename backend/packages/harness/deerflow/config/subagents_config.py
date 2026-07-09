@@ -10,17 +10,19 @@ logger = logging.getLogger(__name__)
 
 
 def default_subagent_token_budget() -> TokenBudgetConfig:
-    """Default per-run token budget for subagents (#3875 Phase 2).
+    """Default per-run token budget for subagents (#3875 Phase 2 → tightened Phase 3).
 
     Enabled by default so the pathological-token-burn backstop actually
     engages (per umbrella #3857 point 4 — backstops must engage, not just
-    exist). ``max_tokens`` is a deliberately loose ceiling: the reported 4.4M
-    burn would have been cut roughly in half, while legitimate deep-research
-    runs (``max_turns=150``, no summarization yet) can genuinely accumulate
-    >1M cumulative input today. Tighten after Phase 3 lands subagent
-    summarization. Flagged tunable in the PR description.
+    exist). ``max_tokens`` was 2M in Phase 2 — a deliberately loose ceiling
+    chosen because, without summarization, legitimate deep-research runs
+    (``max_turns=150``) could genuinely accumulate >1M cumulative input. Now
+    that Phase 3 lands ``DeerFlowSummarizationMiddleware`` on the subagent
+    chain, the running context is compacted before it reaches pathological
+    size, so a tighter 1M ceiling still covers legitimate deep research while
+    catching degenerate runs earlier. Flagged tunable in the PR description.
     """
-    return TokenBudgetConfig(enabled=True, max_tokens=2_000_000, warn_threshold=0.7)
+    return TokenBudgetConfig(enabled=True, max_tokens=1_000_000, warn_threshold=0.7)
 
 
 class SubagentOverrideConfig(BaseModel):

@@ -14,6 +14,7 @@ import pytest
 from deerflow.config.subagents_config import (
     SubagentOverrideConfig,
     SubagentsAppConfig,
+    default_subagent_token_budget,
     get_subagents_app_config,
     load_subagents_config_from_dict,
 )
@@ -123,6 +124,21 @@ class TestSubagentsAppConfigDefaults:
             SubagentsAppConfig(timeout_seconds=-60)
         with pytest.raises(ValueError):
             SubagentsAppConfig(max_turns=-60)
+
+    def test_default_token_budget_enabled_with_phase3_ceiling(self):
+        """The token-budget backstop engages by default (#3857 point 4) and its
+        ``max_tokens`` ceiling was tightened from 2M to 1M once Phase 3 landed
+        subagent summarization — compaction now keeps the running context below
+        pathological size, so a tighter ceiling still covers legitimate
+        deep-research runs while catching degenerate ones earlier (#3875)."""
+        budget = default_subagent_token_budget()
+        assert budget.enabled is True
+        assert budget.max_tokens == 1_000_000
+        assert budget.warn_threshold == 0.7
+        # And the AppConfig default factory agrees with the helper.
+        config = SubagentsAppConfig()
+        assert config.token_budget.max_tokens == 1_000_000
+        assert config.token_budget.enabled is True
 
 
 # ---------------------------------------------------------------------------

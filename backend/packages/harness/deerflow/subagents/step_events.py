@@ -95,8 +95,18 @@ def capture_new_step_messages(
     grow, re-examine only the trailing message so an id-less in-place replacement
     (same length, new content) is still captured — ``capture_step_message``'s
     dedup makes an unchanged re-yield a no-op. Returns the new cursor.
+
+    When the history *contracted* (``total < processed_count``) — which happens
+    when ``DeerFlowSummarizationMiddleware`` rewrites the channel via
+    ``RemoveMessage(id=REMOVE_ALL_MESSAGES)`` (#3875 Phase 3) — reset the cursor
+    to the new tail and let ``capture_step_message``'s id/content dedup prevent
+    re-emitting steps captured before the compaction. Without this reset, every
+    step appended after the compaction point is dropped until ``total`` overtakes
+    the stale cursor.
     """
     total = len(messages)
+    if total < processed_count:
+        processed_count = total
     if total > processed_count:
         for message in messages[processed_count:total]:
             capture_step_message(message, captured, seen_ids)
